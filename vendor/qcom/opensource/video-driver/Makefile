@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 KBUILD_OPTIONS+= VIDEO_ROOT=$(KERNEL_SRC)/$(M)
+KBUILD_OPTIONS+= CONFIG_MSM_VIDC_V4L2=m MODNAME?=msm_video
+KBUILD_OPTIONS+= KBUILD_EXTRA_SYMBOLS+=$(abspath $(OUT_DIR)/$(M)/../mmrm-driver)/Module.symvers
 
 all:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS)
 
 modules_install:
-	$(MAKE) INSTALL_MOD_STRIP=1 -C $(KERNEL_SRC) M=$(M) modules_install
+	$(MAKE) INSTALL_MOD_STRIP=1 -C $(KERNEL_SRC) M=$(M) modules_install $(KBUILD_OPTIONS)
 
 %:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) $@ $(KBUILD_OPTIONS)

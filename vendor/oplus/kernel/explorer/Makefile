@@ -6,6 +6,7 @@ M=$(PWD)
 EXPLORER_ROOT=$(KERNEL_SRC)/$(M)
 
 KBUILD_OPTIONS := EXPLORER_ROOT=$(EXPLORER_ROOT)
+KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS=$(abspath $(OUT_DIR)/$(M)/../../../qcom/opensource/camera-kernel)/Module.symvers
 
 all: modules
 
@@ -13,7 +14,7 @@ all: modules
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) $@ $(KBUILD_OPTIONS)
 
 modules_install:
-	$(MAKE) M=$(M) -C $(KERNEL_SRC) modules_install
+	$(MAKE) M=$(M) -C $(KERNEL_SRC) modules_install $(KBUILD_OPTIONS)
 
 clean:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) clean

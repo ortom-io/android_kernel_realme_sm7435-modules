@@ -19,7 +19,7 @@ KBUILD_OPTIONS := WLAN_ROOT=$(shell cd $(KERNEL_SRC); readlink -e $(M))
 ifeq (qca_cld3, $(WLAN_CHIPSET))
 KBUILD_OPTIONS += MODNAME?=$(WLAN_CHIPSET)_wlan
 else
-KBUILD_OPTIONS += MODNAME?=wlan
+KBUILD_OPTIONS += MODNAME?=qca6750
 endif
 
 #By default build for CLD
@@ -30,14 +30,14 @@ KBUILD_OPTIONS += $(WLAN_SELECT)
 KBUILD_OPTIONS += $(KBUILD_EXTRA) # Extra config if any
 endif
 
-KBUILD_EXTRA_SYMBOLS += $(KERNEL_SRC)/../vendor/oplus/kernel/wifi/oplus_wificapcenter/Module.symvers
+KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS=$(if $(OUT_DIR),$(abspath $(OUT_DIR)/$(M)/../../../../oplus/kernel/wifi/oplus_wificapcenter)/Module.symvers,$(KERNEL_SRC)/../ossi-vendor/vendor/oplus/kernel/wifi/oplus_wificapcenter/Module.symvers)
 #endif
 
 all:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS)
 
 modules_install:
-	$(MAKE) INSTALL_MOD_STRIP=1 M=$(M) -C $(KERNEL_SRC) modules_install
+	$(MAKE) INSTALL_MOD_STRIP=1 M=$(M) -C $(KERNEL_SRC) modules_install $(KBUILD_OPTIONS)
 
 clean:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) clean $(KBUILD_OPTIONS)
