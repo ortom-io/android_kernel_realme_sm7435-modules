@@ -10,6 +10,6 @@ $(warning dts select, MSM_ARCH: -$(MSM_ARCH)-)
 ifeq ("$(MSM_ARCH)X", "waipio_tuivmX")
 subdir-y += qcom
 else
-subdir-y += oplus
+subdir-y += oplus techpack
 endif
 #OPLUS_DTS_OVERLAY end
