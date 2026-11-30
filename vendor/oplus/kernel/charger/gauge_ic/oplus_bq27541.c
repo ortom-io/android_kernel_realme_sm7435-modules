@@ -9154,15 +9154,21 @@ static struct i2c_driver bq27541_i2c_driver = {
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
 module_i2c_driver(bq27541_i2c_driver);
 #else
+static bool bq27541_driver_registered;
+
 int bq27541_driver_init(void)
 {
 	int ret = 0;
 
 	chg_debug(" start\n");
 
+	if (bq27541_driver_registered)
+		return 0;
+
 	if (i2c_add_driver(&bq27541_i2c_driver) != 0) {
 		chg_err(" failed to register bq27541 i2c driver.\n");
 	} else {
+		bq27541_driver_registered = true;
 		chg_debug(" Success to register bq27541 i2c driver.\n");
 	}
 
@@ -9171,6 +9177,9 @@ int bq27541_driver_init(void)
 
 void bq27541_driver_exit(void)
 {
+	if (!bq27541_driver_registered)
+		return;
+	bq27541_driver_registered = false;
 	i2c_del_driver(&bq27541_i2c_driver);
 }
 oplus_chg_module_register(bq27541_driver);
