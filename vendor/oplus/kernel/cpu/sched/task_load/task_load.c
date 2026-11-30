@@ -6,6 +6,7 @@
 #include <linux/sched.h>
 #include <linux/fs.h>
 #include <linux/proc_fs.h>
+#include <linux/namei.h>
 #include <linux/seq_file.h>
 #include <linux/spinlock.h>
 #include <linux/hashtable.h>
@@ -354,14 +355,20 @@ static struct proc_dir_entry *task_load_info;
 static int __init proc_task_load_init(void)
 {
 	struct proc_dir_entry *proc_entry, *task_runtime;
+	struct path proc_path;
 
 	task_load_info = NULL;
 
-	task_load_info = proc_mkdir(RUNTIME_DIR, NULL);
-	if (!task_load_info)
+	if (kern_path("/proc/task_info", LOOKUP_DIRECTORY, &proc_path) == 0) {
+		path_put(&proc_path);
 		task_runtime = proc_mkdir(TASK_LOAD_EXIST_NODE, NULL);
-	else
-		task_runtime = proc_mkdir(TASK_LOAD_NODE, task_load_info);
+	} else {
+		task_load_info = proc_mkdir(RUNTIME_DIR, NULL);
+		if (!task_load_info)
+			task_runtime = proc_mkdir(TASK_LOAD_EXIST_NODE, NULL);
+		else
+			task_runtime = proc_mkdir(TASK_LOAD_NODE, task_load_info);
+	}
 
 	if (!task_runtime) {
 		task_load_err("create task_load_info fail\n");

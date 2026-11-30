@@ -12,6 +12,7 @@
 #include <linux/swap.h>
 #include <linux/sched.h>
 #include <linux/proc_fs.h>
+#include <linux/namei.h>
 #include <trace/hooks/mm.h>
 
 #include "slab.h"
@@ -2486,12 +2487,18 @@ static const struct proc_ops memleak_detect_thread_operations = {
 static int __init memleak_detect_init(void)
 {
 	int ret;
+	struct path proc_path;
 
-	oplus_mem_dir = proc_mkdir("oplus_mem", NULL);
-	if (!oplus_mem_dir)
+	if (kern_path("/proc/oplus_mem", LOOKUP_DIRECTORY, &proc_path) == 0) {
+		path_put(&proc_path);
 		memleak_detect_dir = proc_mkdir("oplus_mem/memleak_detect", NULL);
-	else
-		memleak_detect_dir = proc_mkdir("memleak_detect", oplus_mem_dir);
+	} else {
+		oplus_mem_dir = proc_mkdir("oplus_mem", NULL);
+		if (!oplus_mem_dir)
+			memleak_detect_dir = proc_mkdir("oplus_mem/memleak_detect", NULL);
+		else
+			memleak_detect_dir = proc_mkdir("memleak_detect", oplus_mem_dir);
+	}
 	if (!memleak_detect_dir) {
 		pr_err("create memleak_detect proc failed.\n");
 		return -ENOMEM;

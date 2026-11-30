@@ -16,6 +16,7 @@
 #include <linux/sched/task.h>
 #include <linux/random.h>
 #include <linux/proc_fs.h>
+#include <linux/namei.h>
 #include <linux/uaccess.h>
 
 #include "va_feature_hash.h"
@@ -197,9 +198,11 @@ static struct proc_dir_entry *gloom_va_feature_debug;
 
 int __init oplus_gloom_proc_init(void)
 {
-	root_dir_entry = proc_mkdir("oplus_mem", NULL);
-	if (!root_dir_entry) {
-		/* dir /proc/oplus_mem already exist Or mkdir fail */
+	struct path proc_path;
+
+	if (kern_path("/proc/oplus_mem", LOOKUP_DIRECTORY, &proc_path) == 0) {
+		path_put(&proc_path);
+		/* dir /proc/oplus_mem already exist */
 		gloom_va_feature = proc_create("oplus_mem/gloom_va_feature",
 						0666, NULL, &proc_va_feature_operations);
 		if (!gloom_va_feature) {
@@ -214,6 +217,12 @@ int __init oplus_gloom_proc_init(void)
 			return -ENOMEM;
 		}
 	} else {
+		root_dir_entry = proc_mkdir("oplus_mem", NULL);
+		if (!root_dir_entry) {
+			pr_err("gloom failed to create proc node oplus_mem\n");
+			return -ENOMEM;
+		}
+
 		/* mkdir /proc/oplus_mem success */
 		gloom_va_feature = proc_create("gloom_va_feature", 0666,
 						root_dir_entry, &proc_va_feature_operations);

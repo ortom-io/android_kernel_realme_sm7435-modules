@@ -8,6 +8,7 @@
 #include <linux/errno.h>
 #include <linux/kernel.h>
 #include <linux/proc_fs.h>
+#include <linux/namei.h>
 #include <linux/fs.h>
 #include <linux/seq_file.h>
 #include <linux/sched/clock.h>
@@ -213,11 +214,18 @@ static const struct proc_ops memory_monitor_fops = {
 static int __init memory_monitor_init(void)
 {
 	struct proc_dir_entry *root_dir_entry, *pentry;
+	struct path proc_path;
 
-	root_dir_entry = proc_mkdir("oplus_mem", NULL);
-	pentry = proc_create((root_dir_entry ?
-				"memory_monitor" : "oplus_mem/memory_monitor"),
-			S_IRUGO|S_IWUGO, root_dir_entry, &memory_monitor_fops);
+	if (kern_path("/proc/oplus_mem", LOOKUP_DIRECTORY, &proc_path) == 0) {
+		path_put(&proc_path);
+		pentry = proc_create("oplus_mem/memory_monitor",
+				S_IRUGO|S_IWUGO, NULL, &memory_monitor_fops);
+	} else {
+		root_dir_entry = proc_mkdir("oplus_mem", NULL);
+		pentry = proc_create((root_dir_entry ?
+					"memory_monitor" : "oplus_mem/memory_monitor"),
+				S_IRUGO|S_IWUGO, root_dir_entry, &memory_monitor_fops);
+	}
 	if(!pentry) {
 		pr_err("create  proc memory_monitor failed.\n");
 		return -1;

@@ -10,6 +10,7 @@
 #include <trace/hooks/mm.h>
 #include <linux/swap.h>
 #include <linux/proc_fs.h>
+#include <linux/namei.h>
 #include <linux/gfp.h>
 #include <linux/types.h>
 #include <linux/printk.h>
@@ -489,7 +490,7 @@ static int ux_page_pool_init(void)
 {
 	int ret = 0;
 	int i;
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry;
 	struct zone *zone;
 	struct kprobe post_alloc_hook_kp = {
 		.symbol_name = "post_alloc_hook"
@@ -509,9 +510,20 @@ static int ux_page_pool_init(void)
 	page_pool_wakeup_process(pools[0]);
 
 
-	ux_page_pool_entry = proc_create((root_dir_entry ?
-				"ux_page_pool" : "oplus_mem/ux_page_pool"),
-				0666, root_dir_entry, &ux_page_pool_fops);
+	{
+		struct path proc_path;
+
+		if (kern_path("/proc/oplus_mem", LOOKUP_DIRECTORY, &proc_path) == 0) {
+			path_put(&proc_path);
+			ux_page_pool_entry = proc_create("oplus_mem/ux_page_pool",
+						0666, NULL, &ux_page_pool_fops);
+		} else {
+			root_dir_entry = proc_mkdir("oplus_mem", NULL);
+			ux_page_pool_entry = proc_create((root_dir_entry ?
+						"ux_page_pool" : "oplus_mem/ux_page_pool"),
+						0666, root_dir_entry, &ux_page_pool_fops);
+		}
+	}
 
 	/* record dma32_zone pageset if exist */
 	for_each_zone(zone) {

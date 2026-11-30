@@ -15,6 +15,7 @@
 #include <trace/events/vmscan.h>
 #include <linux/swap.h>
 #include <linux/proc_fs.h>
+#include <linux/namei.h>
 #if IS_ENABLED(CONFIG_OPLUS_OOM_REAPER_OPT)
 #include <trace/hooks/signal.h>
 #include <linux/mm.h>
@@ -292,11 +293,19 @@ static const struct proc_ops proc_swappiness_para_ops = {
 
 static int __init create_swappiness_para_proc(void)
 {
-	struct proc_dir_entry *root_dir_entry = proc_mkdir("oplus_mem", NULL);
+	struct proc_dir_entry *root_dir_entry;
+	struct path proc_path;
 
-	para_entry = proc_create((root_dir_entry ?
-				"swappiness_para" : "oplus_mem/swappiness_para"),
-			0666, root_dir_entry, &proc_swappiness_para_ops);
+	if (kern_path("/proc/oplus_mem", LOOKUP_DIRECTORY, &proc_path) == 0) {
+		path_put(&proc_path);
+		para_entry = proc_create("oplus_mem/swappiness_para",
+				0666, NULL, &proc_swappiness_para_ops);
+	} else {
+		root_dir_entry = proc_mkdir("oplus_mem", NULL);
+		para_entry = proc_create((root_dir_entry ?
+					"swappiness_para" : "oplus_mem/swappiness_para"),
+				0666, root_dir_entry, &proc_swappiness_para_ops);
+	}
 
 	if (para_entry) {
 		printk("Register swappiness_para interface passed.\n");
