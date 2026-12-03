@@ -36,7 +36,7 @@ KBUILD_OPTIONS += $(WLAN_SELECT)
 KBUILD_OPTIONS += $(KBUILD_EXTRA) # Extra config if any
 endif
 
-KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS=$(if $(OUT_DIR),$(abspath $(OUT_DIR)/$(M)/../../../../oplus/kernel/wifi/oplus_wificapcenter)/Module.symvers,$(KERNEL_SRC)/../ossi-vendor/vendor/oplus/kernel/wifi/oplus_wificapcenter/Module.symvers)
+KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS=$(if $(OUT_DIR),$(abspath $(OUT_DIR)/$(M)/../../../../oplus/kernel/wifi/oplus_wificapcenter)/Module.symvers,$(KERNEL_SRC)/../sm7435-modules/vendor/oplus/kernel/wifi/oplus_wificapcenter/Module.symvers)
 #endif
 
 all:
